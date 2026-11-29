@@ -83,6 +83,8 @@ vollständige Funktionsabnahme jeder Anwendung.
 | paperless-ngx | broker | `valkey/valkey:latest` |
 | paperless-ngx | paperless | `ghcr.io/paperless-ngx/paperless-ngx:latest` |
 | pdfcraft | pdfcraft | `ghcr.io/ra5on/titanos-pdfcraft:latest` |
+| phonon | init | `ghcr.io/gradium-ai/ptts-openai-server:latest` |
+| phonon | phonon | `ghcr.io/gradium-ai/ptts-openai-server:latest` |
 | photocraft | photocraft | `ghcr.io/ra5on/titanos-photocraft:latest` |
 | pihole | pihole | `pihole/pihole:latest` |
 | satisfactory | satisfactory | `robtme/satisfactory-server:latest` |

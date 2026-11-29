@@ -104,6 +104,7 @@ Die Links führen zur jeweiligen Compose-Vorlage mit ihren Einstellungen.
 | [PairDrop](pairdrop/compose.yaml) | Dateien und Text zwischen Browsern übertragen |
 | [Palworld](palworld/compose.yaml) | Palworld-Server mit eigener Welt, Spielerpasswort und automatischen Backups |
 | [Paperless-ngx](paperless-ngx/compose.yaml) | Dokumente mit OCR archivieren und durchsuchen |
+| [Phonon (Sprachausgabe)](phonon/compose.yaml) | Text zu Sprache nur mit dem Prozessor, OpenAI-Schnittstelle und Wyoming für Home Assistant; Deutsch mit Hugging-Face-Schlüssel |
 | [PhotoCraft](photocraft/compose.yaml) | Bilder bearbeiten |
 | [Pi-hole](pihole/compose.yaml) | DNS-Werbeblocker mit Dashboard |
 | [Satisfactory](satisfactory/compose.yaml) | Dedizierter Satisfactory-Server für eine gemeinsame Fabrik und dauerhafte Spielstände |
