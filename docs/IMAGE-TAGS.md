@@ -16,6 +16,13 @@ mit Zusatzknoten), daneben gibt es `cu126-megapak`, `cu130-slim-v2`, `cu126-slim
 liefern HTTP 404. Zusammengehörige Dienste auf kompatiblen Versionen halten.
 PostgreSQL-Hauptversionswechsel benötigen eine Datenmigration.
 
+Ausnahme seit TitanOS 1.52: **Whisper (Wyoming)** und **Piper (Wyoming)** sind
+über den Digest festgenagelt – dieselben geprüften Abbilder wie die
+Sprachdienste von TitanOS (`speech/manager.go`). Ihr Image-Feld hat keinen Tag
+zum Ändern; TitanOS setzt das Abbild unter Einstellungen › Sprache selbst (bei
+Whisper den CUDA-Bau, wenn eine NVIDIA-Karte gewählt ist). Ein neuer Digest
+kommt mit einer neuen TitanOS-Version und hier zusammen.
+
 Bestehende Compose-Dateien und `.env`-Geheimnisse werden durch Katalogänderungen
 nicht verändert. Alte Tag-Variablen bleiben in vorhandenen Installationen gültig;
 diese lassen sich weiterhin im vollständigen Image-Feld oder in YAML bearbeiten.
@@ -85,6 +92,7 @@ vollständige Funktionsabnahme jeder Anwendung.
 | pdfcraft | pdfcraft | `ghcr.io/ra5on/titanos-pdfcraft:latest` |
 | phonon | init | `ghcr.io/gradium-ai/ptts-openai-server:latest` |
 | phonon | phonon | `ghcr.io/gradium-ai/ptts-openai-server:latest` |
+| piper-wyoming | piper | `lscr.io/linuxserver/piper:2.5.3-ls138@sha256:f0d63b705b6f345866a4db9adf1b2f3b7cefeed6d681694df643a28dab2f4fed` |
 | photocraft | photocraft | `ghcr.io/ra5on/titanos-photocraft:latest` |
 | pihole | pihole | `pihole/pihole:latest` |
 | satisfactory | satisfactory | `robtme/satisfactory-server:latest` |
@@ -105,3 +113,4 @@ vollständige Funktionsabnahme jeder Anwendung.
 | zigbee2mqtt | zigbee2mqtt | `ghcr.io/koenkk/zigbee2mqtt:latest` |
 | whisper | init | `ghcr.io/speaches-ai/speaches:latest-cuda` |
 | whisper | whisper | `ghcr.io/speaches-ai/speaches:latest-cuda` |
+| whisper-wyoming | whisper | `lscr.io/linuxserver/faster-whisper:v3.8.1-ls13@sha256:619615d262b677b52bdca3ec126096dab096df465bf86f7b6fd8316825e3a6b2` |

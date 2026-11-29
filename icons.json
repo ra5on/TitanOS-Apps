@@ -31,6 +31,7 @@
   "phonon": "https://github.com/gradium-ai.png",
   "photocraft": "https://raw.githubusercontent.com/storytold/photocraft/v0.23.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png",
   "pihole": "https://raw.githubusercontent.com/pi-hole/web/master/img/favicons/android-chrome-192x192.png",
+  "piper-wyoming": "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/rhasspy.svg",
   "satisfactory": "https://raw.githubusercontent.com/robtme/satisfactory-server/main/.github/logo.png",
   "searxng": "https://raw.githubusercontent.com/searxng/searxng/master/client/simple/src/brand/searxng-wordmark.svg",
   "solidcraft": "https://raw.githubusercontent.com/tangency-labs/solidcraft/v0.40.1/assets/icons/app/linux/exports/hicolor/128x128/apps/ai.storyteller.solidcraft.png",
@@ -43,5 +44,6 @@
   "valheim": "https://raw.githubusercontent.com/community-valheim-tools/valheim-server-docker/main/misc/Logo_valheim.png",
   "vaultwarden": "https://raw.githubusercontent.com/dani-garcia/vaultwarden/main/resources/vaultwarden-icon.svg",
   "whisper": "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/speaches.svg",
+  "whisper-wyoming": "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/openai.svg",
   "zigbee2mqtt": "https://raw.githubusercontent.com/Koenkk/zigbee2mqtt/master/images/logo.png"
 }
