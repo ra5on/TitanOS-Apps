@@ -50,6 +50,8 @@ try {
       const field = panel.getByRole('textbox', { name: label(service), exact: true });
       assert.equal(await field.isDisabled(), false, `${app.id}/${service}: the image is directly editable`);
       assert.equal(await field.inputValue(), spec.image);
+      // The speech apps are pinned by digest; TitanOS sets their image.
+      if (spec.image.includes('@sha256:')) { count++; continue; }
       selected[service] = spec.image.slice(0, spec.image.lastIndexOf(':') + 1) + `catalog-test-${index++}`;
       await field.fill(selected[service]);
       count++;
@@ -57,7 +59,7 @@ try {
     await panel.getByRole('button', { name: 'Als Compose-Datei bearbeiten', exact: true }).click();
     const yaml = panel.getByRole('textbox', { name: 'Als Compose bearbeiten', exact: true });
     const edited = parse(await yaml.inputValue());
-    for (const [service, image] of Object.entries(selected)) assert.equal(edited.services[service].image, image);
+    for (const [service, spec] of Object.entries(original.services)) assert.equal(edited.services[service].image, selected[service] ?? spec.image);
     await panel.getByRole('button', { name: 'Zurück zum Formular', exact: true }).click();
     for (const [service, image] of Object.entries(selected)) assert.equal(await panel.getByRole('textbox', { name: label(service), exact: true }).inputValue(), image);
     if (app.id === 'nextcloud') {
@@ -69,8 +71,8 @@ try {
     }
     console.log(`PASS ${app.id}: ${index} independent editable images and YAML round trip`);
   }
-  assert.equal(apps.length, 45);
-  assert.equal(count, 65);
+  assert.equal(apps.length, 47);
+  assert.equal(count, 67);
   assert.deepEqual(errors, []);
   console.log(`PASS: actual catalog UI for ${apps.length} apps and ${count} services; desktop/mobile, no NAS mutations.`);
 } finally { await browser.close(); }

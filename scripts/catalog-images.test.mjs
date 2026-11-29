@@ -22,6 +22,14 @@ const exceptions = {
   // No latest: the tag names the graphics card variant.
   'yanwk/comfyui-boot': 'cu130-megapak-pt211'
 };
+// Speech apps of TitanOS 1.52: the image is pinned by digest, the same
+// as speech/manager.go of TitanOS; TitanOS sets it (CPU or CUDA build), so
+// the install form has no tag to change.
+const pinned = {
+  'lscr.io/linuxserver/faster-whisper': 'v3.8.1-ls13@sha256:619615d262b677b52bdca3ec126096dab096df465bf86f7b6fd8316825e3a6b2',
+  'lscr.io/linuxserver/piper': '2.5.3-ls138@sha256:f0d63b705b6f345866a4db9adf1b2f3b7cefeed6d681694df643a28dab2f4fed'
+};
+const pinnedImage = image => Object.entries(pinned).some(([repository, ref]) => image === `${repository}:${ref}`);
 let apps = 0, services = 0, stacks = 0;
 for (const app of readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))) {
   let compose;
@@ -39,6 +47,13 @@ for (const app of readdirSync(root, { withFileTypes: true }).filter(entry => ent
     const choices = {};
     for (const [name, service] of Object.entries(source.services)) {
       services++;
+      if (/@sha256:/.test(service.image)) {
+        assert.ok(pinnedImage(service.image), `${name}: only the speech images of TitanOS are pinned by digest`);
+        assert.equal(before.services[name].image, service.image, 'Install keeps the pinned image');
+        assert.equal(form.images.find(field => field.service === name).image, service.image);
+        assert.equal(withImageTag(service.image, 'latest'), service.image, 'A pinned image keeps its digest');
+        continue;
+      }
       const ref = imageReference(service.image);
       assert.ok(ref.simple && validImage(service.image), `${name}: the dedicated tag field must be editable without replacing an expression`);
       assert.equal(ref.tag, exceptions[ref.repository] ?? 'latest');
@@ -71,7 +86,7 @@ for (const app of readdirSync(root, { withFileTypes: true }).filter(entry => ent
     // Give every stack service a DIFFERENT tag, resolve it using real Compose,
     // switch back to the install form and reopen the existing service editor.
     const selected = structuredClone(form);
-    for (const field of selected.images) field.image = withImageTag(field.image, choices[field.service].selected);
+    for (const field of selected.images) if (choices[field.service]) field.image = withImageTag(field.image, choices[field.service].selected);
     const changed = build(template, selected);
     const reopened = readTemplate({ ...template, compose: changed.compose }, app.name, [], new Map());
     const directory = mkdtempSync(resolve(tmpdir(), 'catalog-direct-tags-'));
@@ -97,8 +112,8 @@ for (const app of readdirSync(root, { withFileTypes: true }).filter(entry => ent
   });
 }
 test('the complete catalog and multi-service stacks were covered', () => {
-  assert.equal(apps, 45);
-  assert.equal(services, 65);
+  assert.equal(apps, 47);
+  assert.equal(services, 67);
   assert.ok(stacks >= 7);
   console.log(`Checked ${apps} apps, ${services} services and ${stacks} stacks using released TitanOS helpers and real Compose.`);
 });

@@ -31,6 +31,9 @@ Server und ML (`release`) sowie PostgreSQL/VectorChord (`pg18-latest`). Das sind
 laufend aktualisierte Kanäle ihrer jeweiligen Herausgeber; nicht vorhandene
 `latest`-Tags werden nicht eingetragen. Whisper (`latest-cuda`) und ComfyUI
 (`cu130-megapak-pt211`) nennen im Tag zusätzlich die Grafikkarten-Variante.
+Whisper (Wyoming) und Piper (Wyoming) sind über den Digest festgenagelt
+(dieselben Abbilder wie die Sprachdienste von TitanOS); ihr Abbild setzt
+TitanOS selbst unter Einstellungen › Sprache, je nach Prozessor oder Grafikkarte.
 
 Seit TitanOS **0.21.0** zeigt das Installationspanel für jeden Dienst dessen
 Dienstname, vollständiges Image und ein direkt editierbares **Image-Tag**-Feld.
@@ -106,6 +109,7 @@ Die Links führen zur jeweiligen Compose-Vorlage mit ihren Einstellungen.
 | [Paperless-ngx](paperless-ngx/compose.yaml) | Dokumente mit OCR archivieren und durchsuchen |
 | [Phonon (Sprachausgabe)](phonon/compose.yaml) | Text zu Sprache nur mit dem Prozessor, OpenAI-Schnittstelle und Wyoming für Home Assistant; Deutsch mit Hugging-Face-Schlüssel |
 | [PhotoCraft](photocraft/compose.yaml) | Bilder bearbeiten |
+| [Piper (Wyoming)](piper-wyoming/compose.yaml) | Text zu Sprache für den KI-Agenten von TitanOS und Home Assistant, ohne Internet; Auswahl unter Einstellungen › Sprache |
 | [Pi-hole](pihole/compose.yaml) | DNS-Werbeblocker mit Dashboard |
 | [Satisfactory](satisfactory/compose.yaml) | Dedizierter Satisfactory-Server für eine gemeinsame Fabrik und dauerhafte Spielstände |
 | [SearXNG](searxng/compose.yaml) | Eigene Metasuchmaschine, auch als Websuche für den KI-Agenten von TitanOS |
@@ -118,7 +122,8 @@ Die Links führen zur jeweiligen Compose-Vorlage mit ihren Einstellungen.
 | [Uptime Kuma](uptime-kuma/compose.yaml) | Erreichbarkeit von Diensten überwachen |
 | [Valheim](valheim/compose.yaml) | Valheim-Server mit geschützter Spielwelt und automatischen Welt-Backups |
 | [Vaultwarden](vaultwarden/compose.yaml) | Passwortmanager für Bitwarden-Clients |
-| [Whisper (Speaches)](whisper/compose.yaml) | Spracherkennung mit Grafikkarte und OpenAI-Schnittstelle für andere Programme (für KI-Agent und Home Assistant: Sprachdienste von TitanOS) |
+| [Whisper (Speaches)](whisper/compose.yaml) | Spracherkennung mit Grafikkarte und OpenAI-Schnittstelle für andere Programme (für KI-Agent und Home Assistant: Whisper (Wyoming)) |
+| [Whisper (Wyoming)](whisper-wyoming/compose.yaml) | Sprache zu Text für den KI-Agenten von TitanOS und Home Assistant, ohne Internet, wahlweise mit NVIDIA-Grafikkarte; Auswahl unter Einstellungen › Sprache |
 | [Zigbee2MQTT](zigbee2mqtt/compose.yaml) | Zigbee-Geräte mit einem privaten MQTT-Broker verbinden |
 
 ## Dateikonvertierung, Downloads und Musikwiedergabe

@@ -32,7 +32,9 @@ x-titanos:
       http://<NAS>:8880/v1 (Stimmen unter /v1/audio/voices). Home Assistant:
       Integration „Wyoming Protocol“ mit dem NAS und dem Wyoming-Port.
       Die Schnittstelle hat keine Anmeldung – nur im Heimnetz oder über
-      Tailscale nutzen, keine Portfreigabe am Router.
+      Tailscale nutzen, keine Portfreigabe am Router. Für den KI-Agenten
+      von TitanOS und Home Assistant über TitanOS (Port 10200) unter
+      Einstellungen › Sprache bei „Text zu Sprache“ wählen.
     en: >-
       German: the German model (gradium/phonon-40m-de) is gated on Hugging
       Face and free for non-commercial use only (CC BY-NC 4.0). Sign in on
@@ -46,7 +48,9 @@ x-titanos:
       (voices at /v1/audio/voices). Home Assistant: integration "Wyoming
       Protocol" with the NAS and the Wyoming port. The interface has no
       sign-in – use it only in the home network or over Tailscale, no
-      router port forward.
+      router port forward. For the TitanOS KI-Agent and Home Assistant
+      through TitanOS (port 10200) choose it under Settings › Speech for
+      "Text to speech".
 
   variables:
     PHONON_LANG:
@@ -108,6 +112,12 @@ services:
       PTTS_QUANT: q8
       PTTS_MAX_CONCURRENT_REQUESTS: "1"
       PTTS_WYOMING_ADDR: 0.0.0.0:10200
+    # TitanOS (Settings › Speech) offers this app for text to speech and
+    # hands Home Assistant's port 10200 through to its Wyoming port.
+    labels:
+      titanos.speech.role: tts
+      titanos.speech.engine: phonon
+      titanos.speech.wyoming: "10200"
     # German and the other languages of the 40m models need a gated model
     # and a token; without one the English model (Apache 2.0) starts.
     entrypoint:
