@@ -14,6 +14,7 @@
   "jdownloader-2": "https://raw.githubusercontent.com/jlesage/docker-templates/master/jlesage/images/jdownloader-2-icon.png",
   "jellyfin": "https://raw.githubusercontent.com/jellyfin/jellyfin-ux/master/branding/SVG/icon-transparent.svg",
   "joplin-server": "https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/JoplinIcon.svg",
+  "kyce": "https://raw.githubusercontent.com/ra5on/TitanOS/main/web/static/icons/kyce-192.png",
   "matrix-element": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/matrix.svg",
   "mattermost": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/mattermost.svg",
   "mealie": "https://raw.githubusercontent.com/mealie-recipes/mealie/mealie-next/frontend/public/icons/android-chrome-192x192.png",
