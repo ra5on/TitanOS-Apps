@@ -1,6 +1,7 @@
 # Kyce: persönlicher Assistent, eine abgeschottete Instanz je Konto.
 # TitanOS ab 1.92 richtet ihn selbst ein (Einstellungen › Kyce) und nimmt
-# hier nur das Image. Quelltext und Image-Bau: ra5on/Kyce (server/).
+# hier nur das Image. Veröffentlicht wird es aus diesem Repository
+# (.github/workflows/kyce-image.yml), gebaut von einem Kyce-Release.
 # Ein Kyce-Release trägt den neuen Digest ein; ein TitanOS-Release ist
 # dafür nicht nötig.
 
@@ -35,5 +36,5 @@ x-titanos:
 
 services:
   kyce:
-    image: ghcr.io/ra5on/kyce-server@sha256:b83807fdb036db80dbfe8d6503dbbb40ca896371608c9644468300a75f09214f
+    image: ghcr.io/ra5on/kyce-server@sha256:c3d4afef537013bbdf01a11fbc64355966b4d318a010f48de4583a4da2d01e03
     restart: unless-stopped
