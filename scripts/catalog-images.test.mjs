@@ -27,9 +27,12 @@ const exceptions = {
 // the install form has no tag to change.
 const pinned = {
   'lscr.io/linuxserver/faster-whisper': 'v3.8.1-ls13@sha256:619615d262b677b52bdca3ec126096dab096df465bf86f7b6fd8316825e3a6b2',
-  'lscr.io/linuxserver/piper': '2.5.3-ls138@sha256:f0d63b705b6f345866a4db9adf1b2f3b7cefeed6d681694df643a28dab2f4fed'
+  'lscr.io/linuxserver/piper': '2.5.3-ls138@sha256:f0d63b705b6f345866a4db9adf1b2f3b7cefeed6d681694df643a28dab2f4fed',
+  // Kyce of TitanOS 1.92: one instance per account, TitanOS starts it from
+  // this exact image (catalog.PerAccountImage), so there is no tag at all.
+  'ghcr.io/ra5on/kyce-server': '@sha256:c3d4afef537013bbdf01a11fbc64355966b4d318a010f48de4583a4da2d01e03'
 };
-const pinnedImage = image => Object.entries(pinned).some(([repository, ref]) => image === `${repository}:${ref}`);
+const pinnedImage = image => Object.entries(pinned).some(([repository, ref]) => image === repository + (ref.startsWith('@') ? ref : `:${ref}`));
 let apps = 0, services = 0, stacks = 0;
 for (const app of readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))) {
   let compose;
@@ -48,7 +51,7 @@ for (const app of readdirSync(root, { withFileTypes: true }).filter(entry => ent
     for (const [name, service] of Object.entries(source.services)) {
       services++;
       if (/@sha256:/.test(service.image)) {
-        assert.ok(pinnedImage(service.image), `${name}: only the speech images of TitanOS are pinned by digest`);
+        assert.ok(pinnedImage(service.image), `${name}: only the speech and Kyce images of TitanOS are pinned by digest`);
         assert.equal(before.services[name].image, service.image, 'Install keeps the pinned image');
         assert.equal(form.images.find(field => field.service === name).image, service.image);
         assert.equal(withImageTag(service.image, 'latest'), service.image, 'A pinned image keeps its digest');
@@ -112,8 +115,8 @@ for (const app of readdirSync(root, { withFileTypes: true }).filter(entry => ent
   });
 }
 test('the complete catalog and multi-service stacks were covered', () => {
-  assert.equal(apps, 47);
-  assert.equal(services, 67);
+  assert.equal(apps, 48);
+  assert.equal(services, 68);
   assert.ok(stacks >= 7);
   console.log(`Checked ${apps} apps, ${services} services and ${stacks} stacks using released TitanOS helpers and real Compose.`);
 });

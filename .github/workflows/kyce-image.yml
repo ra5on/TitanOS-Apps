@@ -63,4 +63,4 @@ jobs:
           echo "$digest"
           { echo "### kyce-server $VERSION"; echo; echo "\`$digest\`"; echo; echo "In kyce/compose.yaml eintragen."; } >> "$GITHUB_STEP_SUMMARY"
       - name: Delete the draft
-        run: gh release delete "kyce-image-$VERSION" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
+        run: gh release delete "kyce-image-$VERSION" -R "$GITHUB_REPOSITORY" --yes
