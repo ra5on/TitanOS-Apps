@@ -117,7 +117,6 @@ Die Links führen zur jeweiligen Compose-Vorlage mit ihren Einstellungen.
 | [Syncthing](syncthing/compose.yaml) | Ordner zwischen Geräten synchronisieren |
 | [Terraria / tModLoader](terraria/compose.yaml) | Terraria-Server mit tModLoader, dauerhafter Welt und optionalen Workshop-Mods |
 | [Thunderbird](thunderbird/compose.yaml) | Vorhandene E-Mail-Konten, Kontakte und Kalender im Browser nutzen |
-| [Kyce](kyce/compose.yaml) | Persönlicher Assistent, eine abgeschottete Instanz je Konto; ab TitanOS 1.92 unter Einstellungen › Kyce eingerichtet |
 | [TitanOS-Agent](titanos-agent/compose.yaml) | Mit einem lokalen Ollama-Modell über den Zustand des NAS chatten |
 | [Trilium Notes](trilium/compose.yaml) | Persönliche Wissensdatenbank mit Browsereditor |
 | [Uptime Kuma](uptime-kuma/compose.yaml) | Erreichbarkeit von Diensten überwachen |
