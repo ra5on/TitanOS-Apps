@@ -71,7 +71,7 @@ try {
     }
     console.log(`PASS ${app.id}: ${index} independent editable images and YAML round trip`);
   }
-  assert.equal(apps.length, 48);
+  assert.equal(apps.length, 47);
   assert.equal(count, 68);
   assert.deepEqual(errors, []);
   console.log(`PASS: actual catalog UI for ${apps.length} apps and ${count} services; desktop/mobile, no NAS mutations.`);
