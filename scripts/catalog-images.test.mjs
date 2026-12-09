@@ -27,10 +27,7 @@ const exceptions = {
 // the install form has no tag to change.
 const pinned = {
   'lscr.io/linuxserver/faster-whisper': 'v3.8.1-ls13@sha256:619615d262b677b52bdca3ec126096dab096df465bf86f7b6fd8316825e3a6b2',
-  'lscr.io/linuxserver/piper': '2.5.3-ls138@sha256:f0d63b705b6f345866a4db9adf1b2f3b7cefeed6d681694df643a28dab2f4fed',
-  // Kyce of TitanOS 1.92: one instance per account, TitanOS starts it from
-  // this exact image (catalog.PerAccountImage), so there is no tag at all.
-  'ghcr.io/ra5on/kyce-server': '@sha256:c3d4afef537013bbdf01a11fbc64355966b4d318a010f48de4583a4da2d01e03'
+  'lscr.io/linuxserver/piper': '2.5.3-ls138@sha256:f0d63b705b6f345866a4db9adf1b2f3b7cefeed6d681694df643a28dab2f4fed'
 };
 const pinnedImage = image => Object.entries(pinned).some(([repository, ref]) => image === repository + (ref.startsWith('@') ? ref : `:${ref}`));
 let apps = 0, services = 0, stacks = 0;

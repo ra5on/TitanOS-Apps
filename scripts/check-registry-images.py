@@ -15,7 +15,7 @@ ACCEPT = ', '.join(['application/vnd.oci.image.index.v1+json', 'application/vnd.
 
 # The speech apps of TitanOS (whisper-wyoming, piper-wyoming) and Kyce pin
 # their image by digest like TitanOS itself; nothing else may.
-PINNED = re.compile(r'lscr\.io/linuxserver/(faster-whisper|piper):[\w.-]+@sha256:[0-9a-f]{64}|ghcr\.io/ra5on/kyce-server@sha256:[0-9a-f]{64}')
+PINNED = re.compile(r'lscr\.io/linuxserver/(faster-whisper|piper):[\w.-]+@sha256:[0-9a-f]{64}')
 
 def probe(image):
     # A pinned reference (repository:tag@sha256:…) is checked by its digest.
