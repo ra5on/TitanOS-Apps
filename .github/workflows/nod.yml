@@ -1,0 +1,238 @@
+name: Nod
+
+# Nod (n8n labs, Apache-2.0) for "Nod je Konto" in TitanOS (docs/NOD.md in
+# ra5on/TitanOS). Since TitanOS 2.01 Nod's updates come through this App
+# Store: titand reads nod/nod.json of the built-in source only and checks it
+# strictly (the three images only as ghcr.io/ra5on/titanos-nod-*@sha256,
+# the pinned PostgreSQL, minTitanOS, newer than installed). Installed only
+# when an administrator presses the button.
+#
+#   1. every night (or by hand with a tag): is there a newer Nod release
+#      than nod/nod.json?
+#   2. build the server, browser and workspace images from that tag;
+#   3. probe them (scripts/nod/probe.py of TitanOS): one Nod next to a
+#      stand-in model server and MCP server, through Nod's API exactly what
+#      titand does for an account. No probe, no new description;
+#   4. list what the images hold for the licenses (scripts/nod/inventory.py,
+#      scripts/third-party-licenses.py nod of TitanOS);
+#   5. push them to ghcr.io/ra5on/titanos-nod-* and write nod/nod.json,
+#      nod/packages and nod/licenses.json on a branch nod/<version>;
+#   6. GITHUB_TOKEN may not open pull requests here: an issue (label
+#      nod-images) links the branch; the owner opens the pull request,
+#      checks it and merges. Only then do the NAS see the new Nod.
+#
+# A failure opens (or comments on) one issue with the label nod-images.
+# Pushing needs write access of this repository to the three packages
+# (Package settings › Manage Actions access).
+
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Nod release tag (empty: the latest), e.g. nod-v0.10.13'
+        required: false
+        default: ''
+      force:
+        description: 'Build even if nod/nod.json has this tag already'
+        type: boolean
+        default: false
+
+concurrency:
+  group: nod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # The oldest TitanOS that reads nod/nod.json (2.01).
+  MIN_TITANOS: '2.1.0'
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      packages: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Which Nod release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.tag }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          tag=${WANTED:-$(gh api repos/n8n-io/nod/releases/latest --jq .tag_name)}
+          case "$tag" in nod-v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "unexpected tag: $tag" >&2; exit 1 ;; esac
+          offered=$(python3 -c 'import json; print(json.load(open("nod/nod.json"))["tag"])')
+          branch="nod/${tag#nod-v}"
+          if [ "$FORCE" != true ] && { [ "$tag" = "$offered" ] || git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; }; then
+            echo "Nod $tag is described already (or waits on $branch)." >> "$GITHUB_STEP_SUMMARY"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "tag=$tag"
+            echo "version=${tag#nod-v}"
+            echo "branch=$branch"
+            echo "build=true"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Nod source
+        if: steps.plan.outputs.build == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: n8n-io/nod
+          ref: ${{ steps.plan.outputs.tag }}
+          path: .nod
+          persist-credentials: false
+
+      - name: Probe and inventory of TitanOS
+        if: steps.plan.outputs.build == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ra5on/TitanOS
+          ref: main
+          path: .titanos
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/nod
+            build/nod
+            scripts/third-party-licenses.py
+          sparse-checkout-cone-mode: false
+
+      - name: Room for three images
+        if: steps.plan.outputs.build == 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker system prune -af >/dev/null
+          df -h /
+
+      - name: Build
+        if: steps.plan.outputs.build == 'true'
+        id: build
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          commit=$(git -C .nod rev-parse HEAD)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          labels=(--label "org.opencontainers.image.source=https://github.com/ra5on/TitanOS"
+                  --label "org.opencontainers.image.version=$VERSION"
+                  --label "org.opencontainers.image.revision=$commit"
+                  --label "org.opencontainers.image.licenses=Apache-2.0 AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later"
+                  --label "org.opencontainers.image.description=Nod $VERSION (n8n labs) for TitanOS, built from https://github.com/n8n-io/nod/tree/$commit")
+          docker build "${labels[@]}" -f .nod/deployment/self-host/Dockerfile -t "titanos-nod-server:$VERSION" .nod
+          docker build "${labels[@]}" -f .nod/Dockerfile.browser -t "titanos-nod-browser:$VERSION" .nod
+          docker build "${labels[@]}" -f .nod/Dockerfile.workspace -t "titanos-nod-workspace:$VERSION" .nod
+          docker images | grep titanos-nod
+
+      - name: Probe
+        if: steps.plan.outputs.build == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          cd .titanos
+          python3 scripts/nod/probe.py --source ../.nod --server "titanos-nod-server:$VERSION" \
+            --browser "titanos-nod-browser:$VERSION" --workspace "titanos-nod-workspace:$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Package lists and licenses
+        if: steps.plan.outputs.build == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          COMMIT: ${{ steps.build.outputs.commit }}
+        run: |
+          rm -rf nod/packages && mkdir -p nod
+          python3 .titanos/scripts/nod/inventory.py --out nod/packages --tag "$TAG" --commit "$COMMIT" \
+            --server "titanos-nod-server:$VERSION" --browser "titanos-nod-browser:$VERSION" --workspace "titanos-nod-workspace:$VERSION"
+          python3 .titanos/scripts/third-party-licenses.py nod nod/packages > nod/licenses.json
+
+      - name: Push and describe
+        if: steps.plan.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          COMMIT: ${{ steps.build.outputs.commit }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          declare -A digest
+          for part in server browser workspace; do
+            remote="ghcr.io/ra5on/titanos-nod-$part"
+            docker tag "titanos-nod-$part:$VERSION" "$remote:$VERSION"
+            docker push "$remote:$VERSION"
+            digest[$part]=$(docker image inspect "$remote:$VERSION" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep "^$remote@" | head -n 1)
+            case "${digest[$part]}" in "$remote@sha256:"*) ;; *) echo "no digest for $part" >&2; exit 1 ;; esac
+          done
+          SERVER=${digest[server]} BROWSER=${digest[browser]} WORKSPACE=${digest[workspace]} RUN="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" python3 - <<'PY'
+          import json, os, datetime
+          d = json.load(open("nod/nod.json"))
+          counts = {}
+          for kind in ("debian", "npm", "python"):
+              n = 0
+              for f in os.listdir("nod/packages"):
+                  if f.startswith(kind + "-"):
+                      n += sum(1 for line in open(os.path.join("nod/packages", f)) if line.strip())
+              counts[kind] = n
+          d.update({
+              "version": os.environ["VERSION"], "tag": os.environ["TAG"], "commit": os.environ["COMMIT"],
+              "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "minTitanOS": os.environ["MIN_TITANOS"],
+              "images": {"server": os.environ["SERVER"], "browser": os.environ["BROWSER"], "workspace": os.environ["WORKSPACE"]},
+              "source": "https://github.com/n8n-io/nod/tree/" + os.environ["COMMIT"],
+              "probe": os.environ["RUN"],
+          })
+          d["inventory"].update(counts)
+          open("nod/nod.json", "w").write(json.dumps(d, indent=2) + "\n")
+          PY
+          python3 -m unittest discover -s scripts -p 'test_nod.py' -v
+          {
+            echo '### nod/nod.json'
+            echo '```json'
+            cat nod/nod.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Branch and issue
+        if: steps.plan.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add nod/nod.json nod/packages nod/licenses.json
+          git commit -m "Nod $VERSION: Images gebaut, Probe bestanden"
+          git push origin "$BRANCH"
+          compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+          body="Nod $VERSION ist gebaut, die Probe hat bestanden und die Images liegen unter ghcr.io/ra5on/titanos-nod-*. Der Zweig \`$BRANCH\` trägt nod/nod.json, die Paketlisten und die Lizenzen. Pull Request öffnen und nach grünen Prüfungen mergen: $compare  Erst dann bieten die NAS Nod $VERSION an (nur auf Knopfdruck). Lauf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh label create nod-images -R "$GITHUB_REPOSITORY" --color 0E8A16 --description 'Nod images' 2>/dev/null || true
+          gh issue create -R "$GITHUB_REPOSITORY" --label nod-images --title "Nod $VERSION bereit zum Übernehmen" --body "$body"
+
+  failed:
+    needs: [images]
+    if: failure()
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Issue on failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          text="Der Lauf ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} ist gescheitert (Bau, Probe oder Push der Nod-Images). nod/nod.json bleibt, wie es ist."
+          gh label create nod-images -R "$GITHUB_REPOSITORY" --color 0E8A16 --description 'Nod images' 2>/dev/null || true
+          issue=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label nod-images --json number,title --jq '[.[] | select(.title == "Nod-Images: Lauf gescheitert")][0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" -R "$GITHUB_REPOSITORY" --body "$text"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --label nod-images --title 'Nod-Images: Lauf gescheitert' --body "$text"
+          fi

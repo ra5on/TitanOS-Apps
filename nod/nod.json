@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "kind": "titanos-nod",
+  "name": "Nod",
+  "version": "0.10.13",
+  "tag": "nod-v0.10.13",
+  "commit": "4740700850d6cd698ec4225dec09dbcb6337d65e",
+  "published": "2026-12-10T17:16:01Z",
+  "minTitanOS": "2.1.0",
+  "images": {
+    "server": "ghcr.io/ra5on/titanos-nod-server@sha256:fcbf29105da8d92968059deaff3261487473057ce16f5235973ed3b8c70b7f44",
+    "browser": "ghcr.io/ra5on/titanos-nod-browser@sha256:3a354f1ac6800426f77a6eea1ecad11913efb6a0621809a15a2733f6eff6bdee",
+    "workspace": "ghcr.io/ra5on/titanos-nod-workspace@sha256:dca4ed00ea55347fc52f881eec52ec866bcb2fa58e3318beada42b82b5d672d0"
+  },
+  "postgres": "postgres:17-alpine@sha256:eee6c6e1b0894fa4fe0075eb054af9fd1cf39a35321c2d4110626cfe506411fb",
+  "icon": "https://raw.githubusercontent.com/ra5on/TitanOS/main/web/static/icons/nod-180.png",
+  "license": "Apache-2.0",
+  "source": "https://github.com/n8n-io/nod/tree/4740700850d6cd698ec4225dec09dbcb6337d65e",
+  "probe": "https://github.com/ra5on/TitanOS/actions/runs/48600866589",
+  "inventory": {
+    "debian": 962,
+    "npm": 603,
+    "python": 63,
+    "packages": "nod/packages",
+    "licenses": "nod/licenses.json"
+  }
+}
