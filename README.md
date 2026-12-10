@@ -479,6 +479,10 @@ werden über die Docker-Updatefunktion des NAS aktualisiert, nicht durch diesen
 Katalog. Automatische Zeitpläne können durch GitHub verzögert oder bei langer
 Repository-Inaktivität deaktiviert werden; der Workflow ist auch manuell startbar.
 
+## Nod (Updates für TitanOS)
+
+`nod/nod.json` beschreibt die Nod-Version (n8n labs, Apache-2.0), die TitanOS ab 2.01 als Update für „Nod je Konto“ anbietet: Version, Tag und Commit, die drei Images `ghcr.io/ra5on/titanos-nod-{server,browser,workspace}` nur mit Digest, die festgelegte PostgreSQL, die kleinste TitanOS-Version (`minTitanOS`), Symbol und Paketinventar (`nod/packages/`, Lizenzen in `nod/licenses.json`). Nod ist keine Katalog-App: Es gibt kein `compose.yaml`, TitanOS startet Nod je Konto selbst. titand liest die Datei nur aus dieser eingebauten Quelle, nie aus einer eigenen, und prüft sie streng; aktualisiert wird nur auf Knopfdruck im App-Center. Der Workflow `nod.yml` baut jede Nacht (oder von Hand mit einem Tag) eine neue Nod-Version, prüft sie mit der Probe aus TitanOS, legt die Images ab und schreibt die Beschreibung auf einen Zweig `nod/<Version>`; ein Issue mit dem Label `nod-images` verlinkt ihn zum Übernehmen. `scripts/test_nod.py` prüft die Datei bei jedem Push.
+
 ## Vorlagen, Icons und Beiträge
 
 Neue Apps erhalten einen eigenen Ordner mit `compose.yaml`. Die Erweiterung
